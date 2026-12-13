@@ -6,10 +6,11 @@
     <Nullable>enable</Nullable>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <OutputPath>bin\$(Configuration)\Mods\mod</OutputPath>
-    <RootNamespace>QuickCraft</RootNamespace>
-    <AssemblyName>QuickCraft</AssemblyName>
-    <!-- keep local build paths out of the shipped .dll/.pdb -->
-    <PathMap>$(MSBuildProjectDirectory)=QuickCraft</PathMap>
+    <RootNamespace>Craftwheel</RootNamespace>
+    <AssemblyName>Craftwheel</AssemblyName>
+    <!-- keep local build paths out of the shipped .dll/.pdb (Source Link would embed the repo's local path) -->
+    <PathMap>$(MSBuildProjectDirectory)=Craftwheel</PathMap>
+    <EnableSourceLink>false</EnableSourceLink>
   </PropertyGroup>
 
   <!--

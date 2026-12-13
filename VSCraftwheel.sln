@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QuickCraft", "QuickCraft\QuickCraft.csproj", "{6A1C3E52-8B0D-4F7A-9C21-3D5E7F9A1B44}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Craftwheel", "Craftwheel\Craftwheel.csproj", "{6A1C3E52-8B0D-4F7A-9C21-3D5E7F9A1B44}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CakeBuild", "CakeBuild\CakeBuild.csproj", "{2F8D4B61-7C3A-4E95-A0B8-5C6D1E2F3A79}"
 EndProject

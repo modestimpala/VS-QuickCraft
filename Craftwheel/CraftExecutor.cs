@@ -4,7 +4,7 @@ using Vintagestory.API.Common;
 using Vintagestory.API.Config;
 using Vintagestory.Common;
 
-namespace QuickCraft;
+namespace Craftwheel;
 
 /// <summary>A slot that takes anything (the crafted stack lands here before it goes to the player). It stands in for
 /// the player's cursor slot, but belongs to no inventory, so it answers the inventory's questions itself.</summary>
@@ -36,19 +36,19 @@ public static class CraftExecutor
     {
         error = "";
         var world = player.Entity.World;
-        if (req.RecipeIndex < 0 || req.RecipeIndex >= world.GridRecipes.Count) { error = "quickcraft:err-recipe"; return 0; }
+        if (req.RecipeIndex < 0 || req.RecipeIndex >= world.GridRecipes.Count) { error = "craftwheel:err-recipe"; return 0; }
         var recipe = world.GridRecipes[req.RecipeIndex];
-        if (!recipe.Enabled || OutputCode(recipe) != req.OutputCode) { error = "quickcraft:err-recipe"; return 0; }
+        if (!recipe.Enabled || OutputCode(recipe) != req.OutputCode) { error = "craftwheel:err-recipe"; return 0; }
 
         int times = Math.Clamp(req.Times, 1, MaxTimes), made = 0, pins = (req.PinMain ? 1 : 0) + (req.PinOffhand ? 1 : 0);
         for (int i = 0; i < times; i++)
         {
             var sources = Planner.Gather(player, req.IncludeBackpack, req.PinMain, req.PinOffhand);
-            if (i == 0 && System.Linq.Enumerable.Count(sources, s => s.Pinned) != pins) { error = "quickcraft:err-changed"; break; }
+            if (i == 0 && System.Linq.Enumerable.Count(sources, s => s.Pinned) != pins) { error = "craftwheel:err-changed"; break; }
             var plan = Planner.Make(player, recipe, sources, requirePins: i == 0, verify: false);
             if (plan == null)
             {
-                if (i == 0) error = "quickcraft:err-missing";
+                if (i == 0) error = "craftwheel:err-missing";
                 break;
             }
             if (!Execute(api, player, plan, out string err))
@@ -80,7 +80,7 @@ public static class CraftExecutor
             if (slot.Itemstack == null || slot.StackSize < plan.Qty[i] || !ReferenceEquals(slot.Itemstack, src.Stack))
             {
                 ReturnLeftovers(world, player, plan, cells, touched);
-                error = "quickcraft:err-changed";
+                error = "craftwheel:err-changed";
                 return false;
             }
             cells[i].Itemstack = slot.TakeOut(plan.Qty[i]);
@@ -93,13 +93,13 @@ public static class CraftExecutor
             // 2. the grid's own check and output
             if (!recipe.Matches(player, world, cells, 3))
             {
-                error = "quickcraft:err-nomatch";
+                error = "craftwheel:err-nomatch";
             }
             else
             {
                 grid.MatchingRecipe = recipe;
                 recipe.GenerateOutputStack(cells, grid[9]);
-                if (grid[9].Empty) error = "quickcraft:err-nomatch";
+                if (grid[9].Empty) error = "craftwheel:err-nomatch";
                 else
                 {
                     // 3. take the output as a click on it does: consumes the ingredients, fires onitemcrafted
@@ -110,14 +110,14 @@ public static class CraftExecutor
                     };
                     grid.ActivateSlot(9, sink, ref op);
                     crafted = sink.Itemstack;
-                    if (crafted == null || crafted.StackSize <= 0) { crafted = null; error = "quickcraft:err-nomatch"; }
+                    if (crafted == null || crafted.StackSize <= 0) { crafted = null; error = "craftwheel:err-nomatch"; }
                 }
             }
         }
         catch (Exception e)
         {
-            api.Logger.Error("[quickcraft] Crafting {0} for {1} failed: {2}", recipe.Name, player.PlayerName, e);
-            error = "quickcraft:err-failed";
+            api.Logger.Error("[craftwheel] Crafting {0} for {1} failed: {2}", recipe.Name, player.PlayerName, e);
+            error = "craftwheel:err-failed";
             crafted = null;
         }
 

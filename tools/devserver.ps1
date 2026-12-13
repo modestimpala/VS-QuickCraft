@@ -1,13 +1,13 @@
 <#
-  Headless VS dev server for Quick Craft (data in <repo>/devserver, port 42422).
+  Headless VS dev server for Craftwheel (data in <repo>/devserver, port 42422).
   Default: boot, run the -Commands once ready, then /stop. Prints only relevant log lines.
     powershell -File tools/devserver.ps1                       # smoke test
-    powershell -File tools/devserver.ps1 -Commands '/quickcraft version','/time'
+    powershell -File tools/devserver.ps1 -Commands '/craftwheel version','/time'
     powershell -File tools/devserver.ps1 -KeepRunning          # leave it up for a client to join (localhost:42422)
   Deploy a fresh build first with:  build.bat --target=Deploy
 #>
 param(
-    [string[]]$Commands = @('/quickcraft version', '/quickcraft selftest'),
+    [string[]]$Commands = @('/craftwheel version', '/craftwheel selftest'),
     [int]$TimeoutSec = 600,
     [switch]$KeepRunning,
     [switch]$Verbose,
@@ -64,7 +64,7 @@ $p = [System.Diagnostics.Process]::Start($psi)
 $deadline = (Get-Date).AddSeconds($TimeoutSec)
 $ready = $false
 $sawError = $false
-$interesting = 'quickcraft|selftest|\[Error\]|\[Fatal\]|Exception|now running|Stopping|Mod .* (failed|disabled)|Failed'
+$interesting = 'craftwheel|selftest|\[Error\]|\[Fatal\]|Exception|now running|Stopping|Mod .* (failed|disabled)|Failed'
 
 while (-not $p.StandardOutput.EndOfStream) {
     $line = $p.StandardOutput.ReadLine()

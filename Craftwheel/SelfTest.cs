@@ -6,10 +6,10 @@ using Vintagestory.API.Common;
 using Vintagestory.API.Server;
 using Vintagestory.GameContent;
 
-namespace QuickCraft;
+namespace Craftwheel;
 
 /// <summary>
-/// <c>/quickcraft selftest</c>: real vanilla recipes through the whole quick craft path (wheel options, repeat counts,
+/// <c>/craftwheel selftest</c>: real vanilla recipes through the whole Craftwheel path (wheel options, repeat counts,
 /// the server's request handler and vanilla's grid), with a stand-in player whose hotbar and backpack are plain
 /// inventories. Covers a plain craft, a tool (wear, kept in hand), a liquid from a bucket, both hands, and an
 /// inventory that changed under a plan (nothing lost).
@@ -67,7 +67,7 @@ public static class SelfTest
         p.Hand.Itemstack = new ItemStack(grass, 3);
         p.Backpack[2].Itemstack = new ItemStack(stick, 5);
 
-        var opts = WheelOptions.Build(p.Player, new QuickCraftConfig(), out var mode, out var sources);
+        var opts = WheelOptions.Build(p.Player, new CraftwheelConfig(), out var mode, out var sources);
         var opt = opts.FirstOrDefault(o => o.Output.Collectible == fs);
         check(opt != null && mode == PinMode.Main, $"plain: dry grass in hand offers a firestarter (mode {mode}; {opts.Count}: {Names(opts)})");
         if (opt == null) return;
@@ -85,7 +85,7 @@ public static class SelfTest
             $"plain: asked for 5, made what the sticks allow ({made}): grass {p.Hand.StackSize}, sticks {p.Backpack[2].StackSize}");
 
         made = CraftExecutor.Serve(p.Api, p.Player, Request(opt, mode, 1), out err);
-        check(made == 0 && err == "quickcraft:err-missing" && p.Hand.StackSize == 1 && p.Backpack[2].StackSize == 1,
+        check(made == 0 && err == "craftwheel:err-missing" && p.Hand.StackSize == 1 && p.Backpack[2].StackSize == 1,
             $"plain: with 1 stick left nothing is made and nothing is taken ('{err}')");
     }
 
@@ -100,7 +100,7 @@ public static class SelfTest
         p.Hotbar[3].Itemstack = new ItemStack(log, 2);
         int dura = axe.GetRemainingDurability(p.Hand.Itemstack);
 
-        var opts = WheelOptions.Build(p.Player, new QuickCraftConfig(), out var mode, out _);
+        var opts = WheelOptions.Build(p.Player, new CraftwheelConfig(), out var mode, out _);
         var opt = opts.FirstOrDefault(o => o.Output.Collectible == firewood);
         check(opt != null && opt.Output.StackSize == 4 && opt.Inputs.Any(i => i.tool && i.stack.Collectible == axe),
             $"tool: an axe in hand offers 4 firewood, the axe as a tool ({opts.Count}: {Names(opts)})");
@@ -126,7 +126,7 @@ public static class SelfTest
         bucket.SetContent(bstack, new ItemStack(water, (int)(2 * perLitre)));
         p.Hotbar[1].Itemstack = bstack;
 
-        var opts = WheelOptions.Build(p.Player, new QuickCraftConfig(), out var mode, out var sources);
+        var opts = WheelOptions.Build(p.Player, new CraftwheelConfig(), out var mode, out var sources);
         var opt = opts.FirstOrDefault(o => o.Output.Collectible == dough);
         check(opt != null, $"liquid: flour with a bucket of water offers dough ({opts.Count}: {Names(opts)})");
         if (opt == null) return;
@@ -149,7 +149,7 @@ public static class SelfTest
         p.Hand.Itemstack = new ItemStack(grass, 1);
         p.Offhand.Itemstack = new ItemStack(stick, 2);
 
-        var opts = WheelOptions.Build(p.Player, new QuickCraftConfig(), out var mode, out _);
+        var opts = WheelOptions.Build(p.Player, new CraftwheelConfig(), out var mode, out _);
         var opt = opts.FirstOrDefault(o => o.Output.Collectible == fs);
         check(mode == PinMode.Both && opt != null, $"hands: grass + sticks in the offhand: mode {mode}, {opts.Count}: {Names(opts)}");
         if (opt != null)
@@ -162,7 +162,7 @@ public static class SelfTest
         q.Hand.Itemstack = new ItemStack(grass, 1);
         q.Backpack[0].Itemstack = new ItemStack(stick, 2);
         q.Offhand.Itemstack = new ItemStack(Get(api, "game:woodbucket"));
-        opts = WheelOptions.Build(q.Player, new QuickCraftConfig(), out mode, out _);
+        opts = WheelOptions.Build(q.Player, new CraftwheelConfig(), out mode, out _);
         check(mode == PinMode.Main && opts.Any(o => o.Output.Collectible == fs),
             $"hands: an offhand bucket that grass can't combine with falls back to the main hand (mode {mode})");
     }
@@ -176,13 +176,13 @@ public static class SelfTest
         var held = new ItemStack(grass, 3);
         p.Hand.Itemstack = held;
         p.Backpack[5].Itemstack = new ItemStack(stick, 2);
-        var opts = WheelOptions.Build(p.Player, new QuickCraftConfig(), out _, out var sources);
+        var opts = WheelOptions.Build(p.Player, new CraftwheelConfig(), out _, out var sources);
         var opt = opts.FirstOrDefault(o => o.Output.Collectible == Get(api, "game:firestarter"));
         if (opt == null) { check(false, "changed: a firestarter is offered"); return; }
         var plan = Planner.Make(p.Player, opt.Plan.Recipe, sources, requirePins: true, verify: false)!;
         p.Backpack[5].Itemstack = null;
         bool ok = CraftExecutor.Execute(p.Api, p.Player, plan, out var err);
-        check(!ok && err == "quickcraft:err-changed" && p.Hand.Itemstack != null && p.Hand.StackSize == 3 && p.Given.Count == 0,
+        check(!ok && err == "craftwheel:err-changed" && p.Hand.Itemstack != null && p.Hand.StackSize == 3 && p.Given.Count == 0,
             $"changed: refused ('{err}'), grass back in hand ({p.Hand.StackSize}), nothing given ({p.Given.Count})");
     }
 
@@ -198,12 +198,12 @@ public static class SelfTest
         var p = new TestPlayer(api);
         p.Hand.Itemstack = new ItemStack(Get(api, "game:drygrass"), 3);
         p.Backpack[0].Itemstack = new ItemStack(Get(api, "game:stick"), 4);
-        var opt = WheelOptions.Build(p.Player, new QuickCraftConfig(), out var mode, out _).FirstOrDefault();
+        var opt = WheelOptions.Build(p.Player, new CraftwheelConfig(), out var mode, out _).FirstOrDefault();
         if (opt == null) { check(false, "index: something is offered"); return; }
         var req = Request(opt, mode, 1);
         req.OutputCode = "game:nonsense";
         int made = CraftExecutor.Serve(p.Api, p.Player, req, out var err);
-        check(made == 0 && err == "quickcraft:err-recipe" && p.Hand.StackSize == 3, $"index: a mismatched output code is refused ('{err}')");
+        check(made == 0 && err == "craftwheel:err-recipe" && p.Hand.StackSize == 3, $"index: a mismatched output code is refused ('{err}')");
     }
 }
 
@@ -213,7 +213,7 @@ public static class SelfTest
 /// </summary>
 public sealed class TestPlayer
 {
-    public const string Uid = "quickcraft-selftest";
+    public const string Uid = "craftwheel-selftest";
     public readonly InventoryGeneric Hotbar, Backpack;
     public readonly List<ItemStack> Given = new();
     public IPlayer Player { get; }
@@ -246,7 +246,7 @@ public sealed class TestPlayer
             ("PlayerByUid", a => a?[0] as string == Uid ? player : real.PlayerByUid(a?[0] as string)),
             ("PlaySoundAt", _ => null));
         player = Stub.Make<IPlayer>(null,
-            ("get_PlayerUID", _ => Uid), ("get_PlayerName", _ => "quickcraft-selftest"), ("get_Entity", _ => Entity),
+            ("get_PlayerUID", _ => Uid), ("get_PlayerName", _ => "craftwheel-selftest"), ("get_Entity", _ => Entity),
             ("get_InventoryManager", _ => inv), ("get_WorldData", _ => data), ("HasPrivilege", _ => true));
         Player = player;
         Entity.World = World;

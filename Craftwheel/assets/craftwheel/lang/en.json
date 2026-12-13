@@ -1,7 +1,7 @@
 {
-	"hotkey": "Quick craft wheel (hold)",
+	"hotkey": "Craftwheel (hold)",
 
-	"empty-hands": "Hold something to quick craft with it",
+	"empty-hands": "Hold something to craft with it",
 	"nothing": "Nothing to make from {0}",
 	"nothing-sub": "Carry the other ingredients (hotbar or backpack) and try again",
 	"recipes": "{0} recipes",
@@ -15,10 +15,10 @@
 	"hint-wheel": "Scroll: next page",
 	"hint-close": "Release to close",
 
-	"err-recipe": "Quick craft: the server doesn't know that recipe",
-	"err-missing": "Quick craft: you no longer have the ingredients",
-	"err-changed": "Quick craft: your inventory changed, try again",
-	"err-nomatch": "Quick craft: that recipe can't be made right now",
-	"err-failed": "Quick craft failed (see the server log)",
-	"err-noserver": "Quick Craft needs to be installed on the server too"
+	"err-recipe": "Craftwheel: the server doesn't know that recipe",
+	"err-missing": "Craftwheel: you no longer have the ingredients",
+	"err-changed": "Craftwheel: your inventory changed, try again",
+	"err-nomatch": "Craftwheel: that recipe can't be made right now",
+	"err-failed": "Craftwheel: crafting failed (see the server log)",
+	"err-noserver": "Craftwheel needs to be installed on the server too"
 }

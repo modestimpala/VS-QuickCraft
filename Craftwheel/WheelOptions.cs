@@ -4,7 +4,7 @@ using System.Linq;
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
 
-namespace QuickCraft;
+namespace Craftwheel;
 
 /// <summary>Which held stacks the wheel was built around (and the server must use).</summary>
 public enum PinMode { None, Main, Offhand, Both }
@@ -36,7 +36,7 @@ public static class WheelOptions
     /// The options for what the player holds. With something in both hands, the recipes that use both; if there are
     /// none (or the offhand is off in the config), the ones that use the main hand; with only the offhand full, its own.
     /// </summary>
-    public static List<WheelOption> Build(IPlayer player, QuickCraftConfig cfg, out PinMode mode, out List<Source> sources)
+    public static List<WheelOption> Build(IPlayer player, CraftwheelConfig cfg, out PinMode mode, out List<Source> sources)
     {
         var main = player.InventoryManager.ActiveHotbarSlot;
         var off = cfg.UseOffhand ? player.Entity.LeftHandItemSlot : null;
@@ -53,7 +53,7 @@ public static class WheelOptions
         return new List<WheelOption>();
     }
 
-    private static List<WheelOption> Build(IPlayer player, QuickCraftConfig cfg, bool pinMain, bool pinOff, out List<Source> sources)
+    private static List<WheelOption> Build(IPlayer player, CraftwheelConfig cfg, bool pinMain, bool pinOff, out List<Source> sources)
     {
         var world = player.Entity.World;
         sources = Planner.Gather(player, cfg.IncludeBackpack, pinMain, pinOff);

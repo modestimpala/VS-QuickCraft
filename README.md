@@ -1,6 +1,6 @@
-# Quick Craft (Vintage Story 1.22.7)
+# Craftwheel (Vintage Story 1.22.7)
 
-Hold **R** (rebindable under Controls → "Quick craft wheel (hold)") and a crafting wheel opens around your cursor
+Hold **R** (rebindable under Controls → "Craftwheel (hold)") and a crafting wheel opens around your cursor
 with everything the item in your hand can be crafted into, using what you carry (hotbar, offhand, backpacks).
 
 - **Both hands:** with something in the offhand too, the wheel shows only the recipes that use both items. If there
@@ -15,7 +15,7 @@ with everything the item in your hand can be crafted into, using what you carry 
 
 Install on the server **and** the client (the server does the crafting).
 
-## Settings (`VintagestoryData/ModConfig/quickcraft.json`, client)
+## Settings (`VintagestoryData/ModConfig/craftwheel.json`, client)
 
 | Key | Default | |
 |---|---|---|
@@ -28,5 +28,5 @@ Install on the server **and** the client (the server does the crafting).
 
 ## Building
 
-See `CLAUDE.md`. In short: `build.bat` packages `Releases/quickcraft_<version>.zip`, and
-`tools/devserver.ps1` boots a headless server and runs `/quickcraft selftest`.
+See `CLAUDE.md`. In short: `build.bat` packages `Releases/craftwheel_<version>.zip`, and
+`tools/devserver.ps1` boots a headless server and runs `/craftwheel selftest`.

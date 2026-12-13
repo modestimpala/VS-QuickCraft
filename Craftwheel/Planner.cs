@@ -7,7 +7,7 @@ using Vintagestory.API.Datastructures;
 using Vintagestory.Common;
 using Vintagestory.GameContent;
 
-namespace QuickCraft;
+namespace Craftwheel;
 
 /// <summary>One stack the player carries that a craft may draw from.</summary>
 public sealed class Source
@@ -49,7 +49,7 @@ public static class Planner
 
     // ---------------------------------------------------------------- sources
 
-    /// <summary>The stacks a quick craft may use: hotbar, offhand and (optionally) the backpacks' contents.
+    /// <summary>The stacks a wheel craft may use: hotbar, offhand and (optionally) the backpacks' contents.
     /// The bags themselves, the skill slot, and stacks too hot to touch are left out.</summary>
     public static List<Source> Gather(IPlayer player, bool includeBackpack, bool pinMain, bool pinOffhand)
     {
@@ -294,7 +294,7 @@ public static class Planner
         }
         catch (Exception e)
         {
-            player.Entity.World.Logger.Warning("[quickcraft] Recipe {0} failed to preview: {1}", recipe.Name, e.Message);
+            player.Entity.World.Logger.Warning("[craftwheel] Recipe {0} failed to preview: {1}", recipe.Name, e.Message);
             return null;
         }
         if (grid[9].Empty) return null;

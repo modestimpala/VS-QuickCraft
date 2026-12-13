@@ -7,21 +7,21 @@ using Vintagestory.API.Common;
 using Vintagestory.API.Config;
 using Vintagestory.API.MathTools;
 
-namespace QuickCraft;
+namespace Craftwheel;
 
 /// <summary>
 /// The crafting wheel. Opens around the screen centre (where the freed cursor lands): one slice per recipe, the
 /// hovered one popped out, its result large in the middle and its ingredients underneath. Drawn by hand (a Cairo
 /// ring texture plus item renders) so it can animate; no composer.
 /// </summary>
-public class GuiDialogQuickCraft : GuiDialog
+public class GuiDialogCraftwheel : GuiDialog
 {
     private const float RefreshSeconds = 0.25f;
     private const float OpenSeconds = 0.13f;
     private const int RepeatCap = 99;
 
-    private readonly QuickCraftModSystem mod;
-    private QuickCraftConfig Cfg => mod.Config;
+    private readonly CraftwheelModSystem mod;
+    private CraftwheelConfig Cfg => mod.Config;
 
     private List<WheelOption> options = new();
     private List<Source> sources = new();
@@ -38,7 +38,7 @@ public class GuiDialogQuickCraft : GuiDialog
     private readonly Dictionary<string, (string text, LoadedTexture tex)> texts = new();
     private readonly float[] hoverAnim = new float[16];
 
-    public GuiDialogQuickCraft(ICoreClientAPI capi, QuickCraftModSystem mod) : base(capi)
+    public GuiDialogCraftwheel(ICoreClientAPI capi, CraftwheelModSystem mod) : base(capi)
     {
         this.mod = mod;
         ringTex = new LoadedTexture(capi);
@@ -321,8 +321,8 @@ public class GuiDialogQuickCraft : GuiDialog
             PinMode.Offhand => off?.GetName() ?? "",
             _ => main?.GetName() ?? "",
         };
-        if (main == null && off == null) return Lang.Get("quickcraft:empty-hands");
-        if (options.Count == 0) return Lang.Get("quickcraft:nothing", held.Length > 0 ? held : main?.GetName() ?? "");
+        if (main == null && off == null) return Lang.Get("craftwheel:empty-hands");
+        if (options.Count == 0) return Lang.Get("craftwheel:nothing", held.Length > 0 ? held : main?.GetName() ?? "");
         return held;
     }
 
@@ -331,21 +331,21 @@ public class GuiDialogQuickCraft : GuiDialog
         if (hov != null)
         {
             hov.Repeats ??= Planner.CountRepeats(capi.World.Player, hov.Plan.Recipe, sources, RepeatCap);
-            string makes = hov.Output.StackSize > 1 ? Lang.Get("quickcraft:makes", hov.Output.StackSize) + "  ·  " : "";
+            string makes = hov.Output.StackSize > 1 ? Lang.Get("craftwheel:makes", hov.Output.StackSize) + "  ·  " : "";
             string times = hov.Repeats >= RepeatCap ? RepeatCap + "+" : hov.Repeats.ToString()!;
             string tools = string.Join(", ", hov.Inputs.Where(i => i.tool).Select(i => i.stack.GetName()));
-            return makes + Lang.Get("quickcraft:can-craft", times) + (tools.Length > 0 ? "  ·  " + Lang.Get("quickcraft:uses-tool", tools) : "");
+            return makes + Lang.Get("craftwheel:can-craft", times) + (tools.Length > 0 ? "  ·  " + Lang.Get("craftwheel:uses-tool", tools) : "");
         }
-        if (options.Count == 0) return mode == PinMode.None ? "" : Lang.Get("quickcraft:nothing-sub");
-        string count = Lang.Get("quickcraft:recipes", options.Count);
-        return Pages > 1 ? count + "  ·  " + Lang.Get("quickcraft:page", page + 1, Pages) : count;
+        if (options.Count == 0) return mode == PinMode.None ? "" : Lang.Get("craftwheel:nothing-sub");
+        string count = Lang.Get("craftwheel:recipes", options.Count);
+        return Pages > 1 ? count + "  ·  " + Lang.Get("craftwheel:page", page + 1, Pages) : count;
     }
 
     private string HintText()
     {
-        if (options.Count == 0) return Lang.Get("quickcraft:hint-close");
-        string h = Cfg.ReleaseToCraft ? Lang.Get("quickcraft:hint-release") : Lang.Get("quickcraft:hint-click");
-        return Pages > 1 ? h + "  ·  " + Lang.Get("quickcraft:hint-wheel") : h;
+        if (options.Count == 0) return Lang.Get("craftwheel:hint-close");
+        string h = Cfg.ReleaseToCraft ? Lang.Get("craftwheel:hint-release") : Lang.Get("craftwheel:hint-click");
+        return Pages > 1 ? h + "  ·  " + Lang.Get("craftwheel:hint-wheel") : h;
     }
 
     private static readonly double[] Stroke = { 0, 0, 0, 0.85 };

@@ -1,11 +1,11 @@
 using System;
 
-namespace QuickCraft;
+namespace Craftwheel;
 
-/// <summary>Client settings, ModConfig/quickcraft.json (written with the defaults on first start).</summary>
-public class QuickCraftConfig
+/// <summary>Client settings, ModConfig/craftwheel.json (written with the defaults on first start).</summary>
+public class CraftwheelConfig
 {
-    public const string FileName = "quickcraft.json";
+    public const string FileName = "craftwheel.json";
 
     /// <summary>Releasing the hotkey over a recipe crafts it once. Off: only clicks craft; releasing just closes.</summary>
     public bool ReleaseToCraft { get; set; } = true;
@@ -25,7 +25,7 @@ public class QuickCraftConfig
     /// <summary>Play the small UI sounds (hover, page, craft).</summary>
     public bool Sounds { get; set; } = true;
 
-    public QuickCraftConfig Clamped()
+    public CraftwheelConfig Clamped()
     {
         SlicesPerPage = Math.Clamp(SlicesPerPage, 4, 16);
         WheelScale = Math.Clamp(WheelScale, 0.6f, 1.6f);

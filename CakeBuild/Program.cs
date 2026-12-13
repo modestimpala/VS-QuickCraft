@@ -14,7 +14,7 @@ using Newtonsoft.Json.Linq;
 namespace CakeBuild;
 
 // Usage (from repo root, Windows):  build.bat [--target=Package|Deploy|Install] [--configuration=Debug|Release]
-//   Package (default): validate JSON, build, publish, assemble Releases/quickcraft/ and Releases/quickcraft_<version>.zip
+//   Package (default): validate JSON, build, publish, assemble Releases/craftwheel/ and Releases/craftwheel_<version>.zip
 //   Deploy:            Package, then copy the zip into --modsDir (default: devserver/Mods)
 //   Install:           Package, then copy the zip into the game's own Mods folder, --gameModsDir
 //                      (default: %APPDATA%\VintagestoryData\Mods), so it shows up in the in-game mod manager
@@ -26,7 +26,7 @@ public static class Program
 
 public class BuildContext : FrostingContext
 {
-    public const string ProjectName = "QuickCraft";
+    public const string ProjectName = "Craftwheel";
     public string BuildConfiguration { get; }
     public string Version { get; }
     public string ModId { get; }

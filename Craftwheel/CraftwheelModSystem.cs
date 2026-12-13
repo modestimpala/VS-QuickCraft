@@ -6,7 +6,7 @@ using Vintagestory.API.Common;
 using Vintagestory.API.Config;
 using Vintagestory.API.Server;
 
-namespace QuickCraft;
+namespace Craftwheel;
 
 [ProtoContract(ImplicitFields = ImplicitFields.AllPublic)]
 public class CraftRequest
@@ -30,22 +30,22 @@ public class CraftResult
 }
 
 /// <summary>
-/// Quick Craft: hold the hotkey (R by default) for a wheel of everything the held item (and offhand item) can be
+/// Craftwheel: hold the hotkey (R by default) for a wheel of everything the held item (and offhand item) can be
 /// crafted into with what the player carries; pick one with the mouse. The client plans and shows; the server plans
 /// again from its own copy of the inventory and crafts through vanilla's grid code.
 /// </summary>
-public class QuickCraftModSystem : ModSystem
+public class CraftwheelModSystem : ModSystem
 {
-    public const string ChannelName = "quickcraft";
-    public const string HotKeyCode = "quickcraft";
+    public const string ChannelName = "craftwheel";
+    public const string HotKeyCode = "craftwheel";
 
     private ICoreClientAPI? capi;
     private ICoreServerAPI? sapi;
     private IClientNetworkChannel? clientChannel;
     private IServerNetworkChannel? serverChannel;
-    private GuiDialogQuickCraft? dialog;
+    private GuiDialogCraftwheel? dialog;
 
-    public QuickCraftConfig Config { get; private set; } = new();
+    public CraftwheelConfig Config { get; private set; } = new();
 
     public override bool ShouldLoad(EnumAppSide forSide) => true;
 
@@ -62,15 +62,15 @@ public class QuickCraftModSystem : ModSystem
     {
         sapi = api;
         serverChannel = api.Network.GetChannel(ChannelName).SetMessageHandler<CraftRequest>(OnCraftRequest);
-        api.ChatCommands.Create("quickcraft")
-            .WithDescription("Quick Craft admin commands")
+        api.ChatCommands.Create("craftwheel")
+            .WithDescription("Craftwheel admin commands")
             .RequiresPrivilege(Privilege.controlserver)
             .BeginSubCommand("version")
-                .WithDescription("Show the loaded Quick Craft version")
-                .HandleWith(_ => TextCommandResult.Success($"Quick Craft {Mod.Info.Version}"))
+                .WithDescription("Show the loaded Craftwheel version")
+                .HandleWith(_ => TextCommandResult.Success($"Craftwheel {Mod.Info.Version}"))
             .EndSubCommand()
             .BeginSubCommand("selftest")
-                .WithDescription("Craft vanilla recipes through the quick craft path with a stand-in player")
+                .WithDescription("Craft vanilla recipes through the Craftwheel path with a stand-in player")
                 .HandleWith(_ => SelfTest.Run(api, Mod.Logger))
             .EndSubCommand();
     }
@@ -79,14 +79,14 @@ public class QuickCraftModSystem : ModSystem
     {
         if (player.Entity == null || !player.Entity.Alive) return;
         int made = CraftExecutor.Serve(sapi!, player, req, out string error);
-        if (made > 0) Mod.Logger.Audit("{0} quick-crafted {1}x {2}", player.PlayerName, made, req.OutputCode);
+        if (made > 0) Mod.Logger.Audit("{0} crafted {1}x {2}", player.PlayerName, made, req.OutputCode);
         Reply(player, made, error);
     }
 
     private void Reply(IServerPlayer player, int crafted, string error)
     {
         serverChannel?.SendPacket(new CraftResult { Crafted = crafted, Error = error }, player);
-        if (crafted == 0 && error.Length > 0) sapi!.SendIngameError(player, "quickcraft", Lang.GetL(player.LanguageCode, error));
+        if (crafted == 0 && error.Length > 0) sapi!.SendIngameError(player, "craftwheel", Lang.GetL(player.LanguageCode, error));
     }
 
     // ------------------------------------------------------------------ client
@@ -96,18 +96,18 @@ public class QuickCraftModSystem : ModSystem
         capi = api;
         try
         {
-            Config = (api.LoadModConfig<QuickCraftConfig>(QuickCraftConfig.FileName) ?? new QuickCraftConfig()).Clamped();
-            api.StoreModConfig(Config, QuickCraftConfig.FileName);
+            Config = (api.LoadModConfig<CraftwheelConfig>(CraftwheelConfig.FileName) ?? new CraftwheelConfig()).Clamped();
+            api.StoreModConfig(Config, CraftwheelConfig.FileName);
         }
         catch (Exception e)
         {
-            Mod.Logger.Error("Could not read ModConfig/{0}, using defaults: {1}", QuickCraftConfig.FileName, e.Message);
-            Config = new QuickCraftConfig();
+            Mod.Logger.Error("Could not read ModConfig/{0}, using defaults: {1}", CraftwheelConfig.FileName, e.Message);
+            Config = new CraftwheelConfig();
         }
 
         clientChannel = api.Network.GetChannel(ChannelName).SetMessageHandler<CraftResult>(OnCraftResult);
 
-        api.Input.RegisterHotKey(HotKeyCode, Lang.Get("quickcraft:hotkey"), GlKeys.R, HotkeyType.CharacterControls);
+        api.Input.RegisterHotKey(HotKeyCode, Lang.Get("craftwheel:hotkey"), GlKeys.R, HotkeyType.CharacterControls);
         api.Input.GetHotKeyByCode(HotKeyCode).TriggerOnUpAlso = true;
         api.Input.SetHotKeyHandler(HotKeyCode, OnHotKey);
         api.Event.KeyUp += OnKeyUp;
@@ -129,7 +129,7 @@ public class QuickCraftModSystem : ModSystem
         if (dialog?.IsOpened() == true) return true;   // key repeat
         if (capi.World.Player?.Entity == null) return false;
 
-        dialog ??= new GuiDialogQuickCraft(capi, this);
+        dialog ??= new GuiDialogCraftwheel(capi, this);
         dialog.Open();
         return true;
     }
@@ -150,7 +150,7 @@ public class QuickCraftModSystem : ModSystem
     {
         if (clientChannel == null || !clientChannel.Connected)
         {
-            capi!.TriggerIngameError(this, "quickcraft-noserver", Lang.Get("quickcraft:err-noserver"));
+            capi!.TriggerIngameError(this, "craftwheel-noserver", Lang.Get("craftwheel:err-noserver"));
             return false;
         }
         clientChannel.SendPacket(new CraftRequest
