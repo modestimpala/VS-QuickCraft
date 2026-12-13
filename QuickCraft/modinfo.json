@@ -3,7 +3,7 @@
   "modid": "quickcraft",
   "name": "Quick Craft",
   "description": "Hold a hotkey to open a crafting wheel for the item in your hand (and offhand): everything you can make from it with what you carry, crafted without opening the grid.",
-  "authors": ["QuickCraft contributors"],
+  "authors": ["Moddy"],
   "version": "0.1.0",
   "side": "Universal",
   "dependencies": {
